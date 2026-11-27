@@ -98,6 +98,20 @@ onDeviceChange((device) => {
 - `widescreen`: `1216px – 1407px`
 - `fullhd`: `≥ 1408px`
 
+Son los breakpoints de Bulma. Desde 1.1.0 se pueden cambiar pasando un segundo argumento a `getDeviceType`/`getDeviceInfo`:
+
+```
+getDeviceType(950, { tablet: 600, desktop: 900, widescreen: 1200, fullhd: 1600 }); // "desktop"
+```
+
+---
+
+## 🖥️ SSR (desde 1.1.0)
+
+Sin `window` (servidor, tests) ninguna función lanza error: `getDeviceType()` devuelve `"desktop"`, `getDeviceInfo()` devuelve `{ type: "desktop", width: 0, height: 0 }` y `onDeviceChange` devuelve una función de desuscripción que no hace nada.
+
+`onDeviceChange` acepta además `{ immediate: false }` para no recibir la llamada inicial al suscribirse, y solo avisa cuando el ancho o el alto cambian de verdad.
+
 ---
 
 ## 📜 Licencia

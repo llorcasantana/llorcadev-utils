@@ -1,8 +1,8 @@
 export type ResetRules = {
-    string?: any;     // por ejemplo: '' o 'draft'
-    number?: any;     // por ejemplo: 0
-    boolean?: any;    // por ejemplo: false
-    array?: any;      // por ejemplo: [] (vacía)
+    string?: string;  // por ejemplo: '' o 'draft'
+    number?: number;  // por ejemplo: 0
+    boolean?: boolean; // por ejemplo: false
+    array?: any[];    // por ejemplo: [] (vacía)
     object?: "recurse" | Record<string, any>; // "recurse" = mantener forma y resetear dentro
     null?: any;       // por ejemplo: null
     undefined?: any;  // ¡OJO! Mejor usa null para evitar que 'desaparezcan' en JSON
@@ -19,6 +19,9 @@ export interface ResetOptions {
  * - Nunca asigna undefined a menos que tú fuerces rules.undefined.
  * - Para objetos: si rules.object === "recurse", mantiene el shape y resetea dentro.
  *   Si rules.object es un objeto "plantilla", hace merge por clave (no desaparecen claves extra).
+ * - Los valores que NO son objetos planos (Date, RegExp, instancias de clase,
+ *   Map, Set, funciones) se dejan intactos: no son "campos" reseteables y
+ *   convertirlos a null destruiría datos sin avisar.
  */
 export function useFieldReseter<T extends Record<string, any>>(obj: T, options: ResetOptions = {}): T {
     const { skip = [], rules = {} } = options;
@@ -89,6 +92,12 @@ export function useFieldReseter<T extends Record<string, any>>(obj: T, options: 
             return target;
         }
 
+        // No-objetos-planos (Date, RegExp, instancias, Map/Set, funciones):
+        // se conservan tal cual, no se anulan.
+        if (value !== null && (typeof value === "object" || typeof value === "function")) {
+            return value;
+        }
+
         // Primitivos / null / undefined
         return getDefaultForPrimitive(value, key);
     };
@@ -109,3 +118,9 @@ export function useFieldReseter<T extends Record<string, any>>(obj: T, options: 
 
     return obj;
 }
+
+/** Alias con la ortografía correcta en inglés. La función es la misma. */
+export const useFieldResetter = useFieldReseter;
+
+/** Alias sin prefijo `use`: no es un hook, es una función normal. */
+export const resetFields = useFieldReseter;

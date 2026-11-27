@@ -131,6 +131,8 @@ useFieldReseter(product, {
 
 - **In-place mutation**: the object reference remains the same → works perfectly with Vue’s reactivity system.
 - If you prefer a **cloning (immutable)** version, you can easily adapt it by using `Object.fromEntries` instead of mutating.
+- **Non-plain values are preserved** (since 1.1.0): fields holding a `Date`, a `RegExp`, a class instance, a `Map`/`Set` or a function are left exactly as they are. Earlier versions reset them to `null`.
+- **Aliases** (since 1.1.0): the same function is also exported as `useFieldResetter` (correct spelling) and `resetFields` (no `use` prefix — it isn't a hook).
 
 ---
 
