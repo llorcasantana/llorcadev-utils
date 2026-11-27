@@ -177,11 +177,63 @@ formatBytes(1536, "es");                 // "1,5 KB" — storage quotas, uploads
 
 → [Full docs](./docs/small-print.md)
 
+### Data exchange — CSV and query strings
+
+```ts
+import { toCsv, parseCsv, toQueryString, parseQuery } from "llorcadev-utils";
+
+toCsv([{ name: "Ana, la grande", age: 30 }]);
+// 'name,age\n"Ana, la grande",30' — quoting and escaping done right (RFC 4180)
+
+parseCsv('name,note\nLuis,"dijo ""hola"""');
+// [{ name: "Luis", note: 'dijo "hola"' }] — quoted commas, doubled quotes, CRLF
+
+toQueryString({ q: "camiseta niño", tag: ["new", "sale"], page: 2, filter: undefined });
+// "q=camiseta+ni%C3%B1o&tag=new&tag=sale&page=2" — nullish skipped, arrays repeated
+
+parseQuery("?tag=new&tag=sale&page=2"); // { tag: ["new", "sale"], page: "2" }
+```
+
+→ [Full docs](./docs/data-exchange.md)
+
+### IDs and typed events — `uid`, `shortId`, `createEmitter`
+
+```ts
+import { uid, shortId, createEmitter } from "llorcadev-utils";
+
+uid();     // a v4 UUID from Web Crypto
+shortId(); // "kQ3x9Pm2Za" — unbiased (rejection sampling, not a bare %)
+
+const bus = createEmitter<{ paid: [orderId: string, cents: number] }>();
+bus.on("paid", (orderId, cents) => { /* both typed — a wrong emit() won't compile */ });
+bus.emit("paid", "ord_1", 1999);
+```
+
+→ [Full docs](./docs/ids-and-events.md)
+
+### Config and guards — `env`, `isEmail`, `memoize`
+
+```ts
+import { requireEnv, envInt, envBool, isEmail, isEmpty, memoize, once } from "llorcadev-utils";
+
+requireEnv("DATABASE_URL");   // throws at boot if missing — not at the first request
+envInt("PORT", 3000);         // parses, falls back on garbage
+envBool("DEBUG", false);      // "yes" | "1" | "on" count too
+
+isEmail("ana@example.com");   // pragmatic check, documented as such
+isEmpty("   ");               // true — and isEmpty(0) is false: 0 is data
+
+const cached = memoize(expensiveFn, { ttlMs: 60_000, maxSize: 500 });
+const init = once(connect);   // runs on the first call only
+```
+
+→ [Full docs](./docs/config-and-guards.md)
+
 ## Development
 
 ```bash
 npm install
-npm test        # vitest — 58 tests
+npm test        # vitest — 81 tests
 npm run build   # tsup → dist/ (ESM, CJS and .d.ts)
 npm run typecheck
 ```
@@ -197,6 +249,15 @@ Contributions are welcome — especially a failing case: an input a correct util
 5. Open a pull request
 
 ## Changelog
+
+### 1.3.0
+
+- New: CSV done right — `toCsv` with RFC 4180 escaping and `parseCsv` that reads it back (quoted commas, doubled quotes, embedded newlines, CRLF).
+- New: query strings — `toQueryString` (skips nullish, repeats arrays) and `parseQuery` (repeated keys become arrays; accepts `?`, full URLs, fragments).
+- New: `uid` (UUID v4) and unbiased `shortId` (rejection sampling over Web Crypto), plus `createEmitter` — a tiny event emitter typed by its event map.
+- New: environment config without crossed fingers — `getEnv`, `requireEnv` (throws at boot), `envBool`, `envNumber`, `envInt`, with an injectable source for tests.
+- New: pragmatic guards — `isEmail`, `isUrl`, `isUuid`, `isEmpty` — and caching: `memoize` (TTL + max size) and `once`.
+- Tests: 81.
 
 ### 1.2.0
 
