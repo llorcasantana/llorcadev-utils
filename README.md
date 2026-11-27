@@ -87,6 +87,34 @@ const onSearch = debounce((q: string) => search(q), 300); // typed, with .cancel
 
 → [Full docs](./docs/retry.md)
 
+### Async control — `timeout`, `mapLimit`
+
+```ts
+import { timeout, mapLimit, TimeoutError } from "llorcadev-utils";
+
+await timeout(fetchJson(url), 3000); // rejects with TimeoutError after 3s
+
+// Promise.all with a speed limit: process 500 files, 4 at a time, order preserved
+const thumbs = await mapLimit(files, 4, (file) => makeThumb(file));
+```
+
+→ [Full docs](./docs/async.md)
+
+### Business days and relative time — `dates`
+
+```ts
+import { addBusinessDays, businessDaysBetween, timeAgo } from "llorcadev-utils";
+
+addBusinessDays(new Date(2026, 0, 2), 1);          // Fri Jan 2 → Mon Jan 5
+addBusinessDays(new Date(2026, 0, 2), 1, ["2026-01-05"]); // holiday on Monday → Tue Jan 6
+businessDaysBetween(start, end);                    // signed count, weekends/holidays excluded
+
+timeAgo(new Date(Date.now() - 3 * 3600_000));       // "hace 3 horas"
+timeAgo(new Date(Date.now() - 3 * 3600_000), "en"); // "3 hours ago"
+```
+
+→ [Full docs](./docs/dates.md)
+
 ### SSR-safe device detection — `useDeviceInfo`
 
 Device type from viewport width (Bulma breakpoints by default, custom ones if you pass them). Unlike most snippets, it does **not** crash on the server: with no `window` it returns a neutral `"desktop"` fallback.
@@ -113,24 +141,47 @@ slugify("Árbol de Navidad 2026");   // "arbol-de-navidad-2026"
 slugify("uno dos tres cuatro", { maxLength: 12 }); // "uno-dos" — cuts on a word boundary
 ```
 
-### Typed collections — `groupBy`, `dedupeBy`, `chunk`
+### Typed collections — `groupBy`, `sortBy`, `partition`, `chunk`
 
 ```ts
-import { groupBy, dedupeBy, chunk } from "llorcadev-utils";
+import { groupBy, sortBy, dedupeBy, chunk, partition, sumBy } from "llorcadev-utils";
 
 groupBy(orders, (o) => o.status);        // Record<string, Order[]>
 groupByMap(orders, (o) => o.customerId); // Map<number, Order[]> — keys keep their type
+sortBy(people, (p) => p.lastName, (p) => p.firstName); // multi-key, original untouched
 dedupeBy(items, (i) => i.id);            // first of each id wins
+partition([1, 2, 3, 4], (n) => n % 2 === 0); // [[2, 4], [1, 3]]
+sumBy(lines, (l) => l.total);            // 42.5
 chunk([1, 2, 3, 4, 5], 2);               // [[1, 2], [3, 4], [5]]
 ```
 
 → [Full docs](./docs/text-and-collections.md)
 
+### The small print — strings, objects, numbers
+
+The ones you need weekly, typed properly:
+
+```ts
+import { truncate, pluralize, initials, pick, omit, get, deepClone, clamp, formatBytes } from "llorcadev-utils";
+
+truncate("una frase muy larga", 9);      // "una…" — word boundary, suffix counted
+pluralize(3, "producto");                // "3 productos" — no more "(s)" in UI copy
+initials("José Llorca Santana");         // "JL" — avatar initials, accents handled
+pick(user, ["id", "name"]);              // typed Pick<>
+omit(user, ["secret"]);                  // typed Omit<>, original untouched
+get(order, "customer.address.city", "—"); // dotted path, safe fallback, arrays by index
+deepClone(state);                        // structuredClone — Dates and Maps survive
+clamp(15, 0, 10);                        // 10
+formatBytes(1536, "es");                 // "1,5 KB" — storage quotas, uploads, file lists
+```
+
+→ [Full docs](./docs/small-print.md)
+
 ## Development
 
 ```bash
 npm install
-npm test        # vitest — 37 tests
+npm test        # vitest — 58 tests
 npm run build   # tsup → dist/ (ESM, CJS and .d.ts)
 npm run typecheck
 ```
@@ -146,6 +197,13 @@ Contributions are welcome — especially a failing case: an input a correct util
 5. Open a pull request
 
 ## Changelog
+
+### 1.2.0
+
+- New: `timeout` (with `TimeoutError`) and `mapLimit` — async mapping with a concurrency limit and preserved order.
+- New: business days — `isBusinessDay`, `addBusinessDays`, `businessDaysBetween`, with holiday support — and `timeAgo`, localized relative time on `Intl.RelativeTimeFormat` (Spanish by default).
+- New small print: `truncate`, `capitalize`, `initials`, `pluralize` (Spanish plurals for UI copy), `pick`, `omit`, `get` (dotted paths), `deepClone`, `isPlainObject`, `clamp`, `range`, `percent`, `formatBytes`, `formatCompact`, and `sortBy` / `partition` / `sumBy` for collections.
+- Tests: 58.
 
 ### 1.1.0
 

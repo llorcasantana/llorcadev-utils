@@ -1,1 +1,60 @@
-{"author":"llorcasantana","bugs":{"url":"https://github.com/llorcasantana/llorcadev-utils/issues"},"description":"TypeScript utilities for the boring parts of real projects: resetting reactive form state in place, exact money in cents, time intervals and free slots, retries with backoff, SSR-safe device detection, Spanish-friendly slugs and typed collections.","devDependencies":{"tsup":"^8.5.1","typescript":"^5.9.3","vitest":"^3.2.7"},"directories":{"doc":"docs"},"exports":{".":{"import":"./dist/index.js","require":"./dist/index.cjs","types":"./dist/index.d.ts"}},"files":["dist"],"homepage":"https://github.com/llorcasantana/llorcadev-utils#readme","keywords":["typescript","utils","utilities","money","cents","intervals","retry","backoff","slugify","vue","forms","device-detection"],"license":"MIT","main":"./dist/index.cjs","module":"./dist/index.js","name":"llorcadev-utils","repository":{"type":"git","url":"git+https://github.com/llorcasantana/llorcadev-utils.git"},"scripts":{"build":"tsup src/index.ts --format esm,cjs --dts --clean","test":"vitest run","typecheck":"tsc --noEmit"},"sideEffects":false,"type":"module","types":"./dist/index.d.ts","version":"1.1.0"}
+{
+  "author": "llorcasantana",
+  "bugs": {
+    "url": "https://github.com/llorcasantana/llorcadev-utils/issues"
+  },
+  "description": "TypeScript utilities for the boring parts of real projects: resetting reactive form state in place, exact money in cents, time intervals and free slots, business days, retries with backoff, concurrency-limited async maps, SSR-safe device detection, Spanish-friendly slugs and plurals, and typed collections.",
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  },
+  "directories": {
+    "doc": "docs"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "homepage": "https://github.com/llorcasantana/llorcadev-utils#readme",
+  "keywords": [
+    "typescript",
+    "utils",
+    "utilities",
+    "money",
+    "cents",
+    "intervals",
+    "business-days",
+    "retry",
+    "backoff",
+    "concurrency",
+    "slugify",
+    "pluralize",
+    "vue",
+    "forms",
+    "device-detection"
+  ],
+  "license": "MIT",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "name": "llorcadev-utils",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/llorcasantana/llorcadev-utils.git"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "version": "1.2.0"
+}
