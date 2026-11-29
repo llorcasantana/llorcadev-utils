@@ -76,3 +76,51 @@ export function chunk<T>(items: readonly T[], size: number): T[][] {
     for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
     return out;
 }
+
+/**
+ * Baraja una copia con Fisher-Yates (el original no se toca). El generador
+ * es inyectable: pasa el tuyo para tests deterministas o un RNG con
+ * semilla; por defecto, `Math.random`.
+ */
+export function shuffle<T>(items: readonly T[], rng: () => number = Math.random): T[] {
+    const out = [...items];
+    for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+}
+
+/** Un elemento al azar, o undefined si la lista está vacía. */
+export function sample<T>(items: readonly T[], rng: () => number = Math.random): T | undefined {
+    if (items.length === 0) return undefined;
+    return items[Math.floor(rng() * items.length)];
+}
+
+/** El elemento cuyo número sea el menor, o undefined si la lista está vacía. */
+export function minBy<T>(items: readonly T[], fn: (item: T) => number): T | undefined {
+    let best: T | undefined;
+    let bestValue = Infinity;
+    for (const item of items) {
+        const value = fn(item);
+        if (value < bestValue) {
+            bestValue = value;
+            best = item;
+        }
+    }
+    return best;
+}
+
+/** El elemento cuyo número sea el mayor, o undefined si la lista está vacía. */
+export function maxBy<T>(items: readonly T[], fn: (item: T) => number): T | undefined {
+    let best: T | undefined;
+    let bestValue = -Infinity;
+    for (const item of items) {
+        const value = fn(item);
+        if (value > bestValue) {
+            bestValue = value;
+            best = item;
+        }
+    }
+    return best;
+}

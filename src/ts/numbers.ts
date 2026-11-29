@@ -41,3 +41,30 @@ export function formatBytes(bytes: number, locale = "en-US", decimals = 1): stri
 export function formatCompact(value: number, locale = "en-US"): string {
     return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(value);
 }
+
+/** Media aritmética. Lista vacía → 0 (decisión documentada: un panel sin datos muestra 0, no NaN). */
+export function average(values: readonly number[]): number {
+    if (values.length === 0) return 0;
+    return values.reduce((a, b) => a + b, 0) / values.length;
+}
+
+/** Mediana: el valor central (o la media de los dos centrales). Lista vacía → 0. */
+export function median(values: readonly number[]): number {
+    if (values.length === 0) return 0;
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/**
+ * Percentil por rango más cercano (nearest-rank): el p95 de tus tiempos
+ * de respuesta, el p50 de tus pedidos. `percentile(values, 95)`.
+ * Lista vacía → 0. `p` fuera de 0–100 lanza.
+ */
+export function percentile(values: readonly number[], p: number): number {
+    if (p < 0 || p > 100) throw new RangeError("percentile: p must be between 0 and 100");
+    if (values.length === 0) return 0;
+    const sorted = [...values].sort((a, b) => a - b);
+    const index = Math.max(0, Math.ceil((p / 100) * sorted.length) - 1);
+    return sorted[index];
+}

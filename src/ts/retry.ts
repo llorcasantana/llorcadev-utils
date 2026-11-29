@@ -82,3 +82,65 @@ export function debounce<A extends unknown[]>(
     };
     return debounced as Debounced<A>;
 }
+
+export interface ThrottleOptions {
+    /** Ejecutar la primera llamada al momento. Por defecto true. */
+    leading?: boolean;
+    /** Ejecutar al final del intervalo la última llamada recibida. Por defecto true. */
+    trailing?: boolean;
+}
+
+/**
+ * Limita una función a una ejecución por intervalo: la primera pasa al
+ * momento (leading) y, si durante la espera llegan más llamadas, la última
+ * se ejecuta al cumplirse el plazo (trailing). El compañero de `debounce`:
+ * debounce espera a que pares; throttle deja pasar una cada tanto —
+ * scroll, resize, guardados automáticos con ritmo máximo.
+ */
+export function throttle<A extends unknown[]>(
+    fn: (...args: A) => void,
+    ms: number,
+    options: ThrottleOptions = {},
+): (...args: A) => void {
+    const { leading = true, trailing = true } = options;
+    let lastRun = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let pendingArgs: A | undefined;
+
+    const run = (args: A) => {
+        lastRun = Date.now();
+        fn(...args);
+    };
+
+    return (...args: A) => {
+        const now = Date.now();
+        const remaining = ms - (now - lastRun);
+        if (remaining <= 0 && timer === undefined) {
+            if (leading) {
+                run(args);
+            } else {
+                pendingArgs = args;
+                timer = setTimeout(() => {
+                    timer = undefined;
+                    if (pendingArgs) {
+                        run(pendingArgs);
+                        pendingArgs = undefined;
+                    }
+                }, ms);
+            }
+            return;
+        }
+        if (trailing) {
+            pendingArgs = args;
+            if (timer === undefined) {
+                timer = setTimeout(() => {
+                    timer = undefined;
+                    if (pendingArgs) {
+                        run(pendingArgs);
+                        pendingArgs = undefined;
+                    }
+                }, Math.max(remaining, 0));
+            }
+        }
+    };
+}

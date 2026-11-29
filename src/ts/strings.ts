@@ -48,3 +48,43 @@ export function pluralize(count: number, singular: string, plural?: string): str
         plural ?? (/[aeiouáéíóú]$/i.test(singular) ? `${singular}s` : `${singular}es`);
     return `${count} ${form}`;
 }
+
+/**
+ * Parte un texto en palabras: quita acentos, separa por espacios, guiones,
+ * guiones bajos y fronteras camelCase. La base de los conversores de caso,
+ * para que `"camisetaNiño grande"` y `"camiseta-niño_grande"` sean las
+ * mismas tres palabras.
+ */
+const splitWords = (text: string): string[] =>
+    text
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+        .split(/[^a-zA-Z0-9]+/)
+        .filter(Boolean)
+        .map((w) => w.toLowerCase());
+
+/** `"nombre de usuario"` / `"nombre_de-usuario"` → `"nombreDeUsuario"`. */
+export function camelCase(text: string): string {
+    return splitWords(text)
+        .map((word, i) => (i === 0 ? word : word[0].toUpperCase() + word.slice(1)))
+        .join("");
+}
+
+/** `"nombre de usuario"` → `"NombreDeUsuario"`. */
+export function pascalCase(text: string): string {
+    return splitWords(text)
+        .map((word) => word[0].toUpperCase() + word.slice(1))
+        .join("");
+}
+
+/** `"nombreDeUsuario"` / `"nombre de usuario"` → `"nombre-de-usuario"`. */
+export function kebabCase(text: string): string {
+    return splitWords(text).join("-");
+}
+
+/** `"nombreDeUsuario"` → `"nombre_de_usuario"`. */
+export function snakeCase(text: string): string {
+    return splitWords(text).join("_");
+}

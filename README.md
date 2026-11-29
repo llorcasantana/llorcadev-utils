@@ -229,11 +229,43 @@ const init = once(connect);   // runs on the first call only
 
 → [Full docs](./docs/config-and-guards.md)
 
+### Errors as values — `Result`, `tryCatch`, `assert`
+
+```ts
+import { tryCatch, tryCatchAsync, assertDefined } from "llorcadev-utils";
+
+const parsed = tryCatch(() => JSON.parse(input));
+if (parsed.ok) use(parsed.value); // the compiler makes you check first
+else showError(parsed.error);
+
+const user = assertDefined(await findUser(id), "user must exist"); // narrows the type, or throws
+```
+
+→ [Full docs](./docs/errors-and-versions.md)
+
+### Queues, versions and Intl formatting
+
+```ts
+import { createQueue, compareVersions, formatList, formatDate } from "llorcadev-utils";
+
+const queue = createQueue(3);       // a dynamic work queue — mapLimit's open-ended sibling
+queue.add(() => saveRecord(r));     // each add() returns its own task's promise
+await queue.onIdle();
+
+compareVersions("1.10.0", "1.9.0"); // 1 — numeric, not lexical: "1.10" really is newer
+formatList(["Ana", "Luis", "Zoe"], "es"); // "Ana, Luis y Zoe"
+formatDate(new Date(2026, 5, 15), "es", "long"); // "15 de junio de 2026"
+```
+
+Plus in this wave: `waitFor` (poll a condition with a timeout), `throttle`, case converters (`camelCase`, `kebabCase`, `snakeCase`, `pascalCase`, accents handled), stats (`average`, `median`, `percentile`), and `shuffle` / `sample` / `minBy` / `maxBy`.
+
+→ [Full docs](./docs/queue-and-intl.md)
+
 ## Development
 
 ```bash
 npm install
-npm test        # vitest — 81 tests
+npm test        # vitest — 105 tests
 npm run build   # tsup → dist/ (ESM, CJS and .d.ts)
 npm run typecheck
 ```
@@ -249,6 +281,15 @@ Contributions are welcome — especially a failing case: an input a correct util
 5. Open a pull request
 
 ## Changelog
+
+### 1.4.0
+
+- New: errors as values — `Result` with `ok`/`err`/`isOk`/`isErr`, `tryCatch` and `tryCatchAsync` (never rejects), `unwrapOr`, plus `assert` and `assertDefined` with real type narrowing.
+- New: `createQueue` — a dynamic async work queue with limited concurrency and `onIdle()`, for work that keeps arriving; and `waitFor`, polling a condition until it holds or the timeout fires.
+- New: version comparison that compares numbers, not strings — `parseVersion`, `compareVersions` (prerelease rules included), `isNewerVersion`, `sortVersions`.
+- New: Intl shortcuts — `formatList` ("Ana, Luis y Zoe"), `formatDate` with presets, `formatNumber`, `formatCurrency`.
+- Added to existing modules: `throttle` (next to `debounce`), case converters (`camelCase`, `pascalCase`, `kebabCase`, `snakeCase`), stats (`average`, `median`, `percentile`), `shuffle` (injectable RNG), `sample`, `minBy`, `maxBy`.
+- Tests: 105.
 
 ### 1.3.0
 

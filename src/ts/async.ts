@@ -60,3 +60,31 @@ export async function mapLimit<T, R>(
     await Promise.all(workers);
     return results;
 }
+
+export interface WaitForOptions {
+    /** Tiempo máximo total esperando. Por defecto 5000ms. */
+    timeoutMs?: number;
+    /** Cada cuánto se comprueba la condición. Por defecto 50ms. */
+    intervalMs?: number;
+}
+
+/**
+ * Espera a que una condición sea verdadera, comprobándola cada
+ * `intervalMs`. La condición puede ser síncrona o async. Si se agota
+ * `timeoutMs`, lanza `TimeoutError`. El clásico "espera a que el servidor
+ * responda / el archivo exista / el job termine" sin bucles a mano.
+ */
+export async function waitFor(
+    condition: () => boolean | Promise<boolean>,
+    options: WaitForOptions = {},
+): Promise<void> {
+    const { timeoutMs = 5000, intervalMs = 50 } = options;
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+        if (await condition()) return;
+        if (Date.now() >= deadline) {
+            throw new TimeoutError(`waitFor: condition not met within ${timeoutMs}ms`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    }
+}

@@ -3,7 +3,7 @@
   "bugs": {
     "url": "https://github.com/llorcasantana/llorcadev-utils/issues"
   },
-  "description": "TypeScript utilities for the boring parts of real projects: resetting reactive form state in place, exact money in cents, intervals and free slots, business days, retries and concurrency-limited async, CSV and query strings, typed env config, Spanish-friendly slugs and plurals, and typed collections.",
+  "description": "TypeScript utilities for the boring parts of real projects: reactive form resets, exact money in cents, intervals and free slots, business days, retries, queues and concurrency-limited async, Result-based error handling, semver comparison, CSV and query strings, typed env config, Spanish-friendly slugs, plurals and lists, and typed collections.",
   "devDependencies": {
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
@@ -33,7 +33,10 @@
     "business-days",
     "retry",
     "backoff",
+    "queue",
     "concurrency",
+    "result",
+    "semver",
     "csv",
     "query-string",
     "env",
@@ -60,5 +63,5 @@
   "sideEffects": false,
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "1.3.0"
+  "version": "1.4.0"
 }
